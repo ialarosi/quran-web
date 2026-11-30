@@ -81,7 +81,7 @@ async function loadScanIndex() {
 }
 function layout() {
   const vw = Math.min(document.documentElement.clientWidth, 760);
-  const hpad = 10, avail = vw - hpad * 2;
+  const hpad = 18, avail = vw - hpad * 2;   // مسافة جانبية تُظهر الصفحة كاملة
   const lh = avail * 0.112;
   const fonts = [], tops = [], heights = [];
   const fit = p => avail / Math.max(...D.widths[p - 1], 1);
@@ -217,7 +217,7 @@ function updateHeader() {
   const key = s + '|' + p + '|' + juzOf(s, a);
   if (key === lastHeader) return;
   lastHeader = key;
-  $('#hSurah').textContent = D.surahs[s - 1];
+  $('#hSurahName').textContent = D.surahs[s - 1];
   $('#hPage').textContent = String(p); // أرقام لاتينية
   $('#hJuz').textContent = 'الجزء ' + juzOf(s, a); // رقم لاتيني قصير لا ينقطع
 }
@@ -294,7 +294,7 @@ function updateTextHeader() {
   const [s, a] = ref(ta); const k = s + ':' + a;
   const p = TX.ayahPage.get(k), j = TX.juz.get(k);
   const key = 't' + s + '|' + p + '|' + j; if (key === lastHeader) return; lastHeader = key;
-  $('#hSurah').textContent = D.surahs[s - 1];
+  $('#hSurahName').textContent = D.surahs[s - 1];
   $('#hPage').textContent = String(p);
   $('#hJuz').textContent = 'الجزء ' + j;
   store.set('tpos', [s, a]);
@@ -449,7 +449,7 @@ function wirdStats() {
 }
 
 // لون الإنجاز اليومي: دون الثلثين أحمر، من الثلثين برتقالي، الهدف كاملًا أخضر
-const wirdColor = (v, target) => v >= target ? '#2F8A6E' : v >= target * 2 / 3 ? '#E08A2E' : '#C2564C';
+const wirdColor = (v, target) => v >= target ? '#196B46' : v >= target * 2 / 3 ? '#DDA552' : '#A6B388';
 function barChart(days, st, title, mini = false) {
   // رسم أعمدة: الصفحات المقروءة لكل يوم، وخط متقطع للهدف اليومي
   const vals = days.map(d => st.perDay(d)), max = Math.max(st.target, ...vals, 1);
@@ -465,7 +465,7 @@ function barChart(days, st, title, mini = false) {
   });
   // خطّا الثلث والثلثين، ثم خط الهدف
   for (const f of [1 / 3, 2 / 3]) g += `<line x1="8" x2="${W0 - 8}" y1="${y(st.target * f)}" y2="${y(st.target * f)}" stroke="#C9B48A" stroke-width="1" stroke-dasharray="2 4"/>`;
-  g += `<line x1="8" x2="${W0 - 8}" y1="${y(st.target)}" y2="${y(st.target)}" stroke="#B08A3E" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  g += `<line x1="8" x2="${W0 - 8}" y1="${y(st.target)}" y2="${y(st.target)}" stroke="#B5822F" stroke-width="1.5" stroke-dasharray="5 4"/>`;
   g += `<text x="34" y="${y(st.target) - 5}" text-anchor="middle" class="wt">الهدف ${st.target}</text></svg>`;
   return g;
 }
@@ -1110,18 +1110,18 @@ document.addEventListener('pointerdown', e => {
   const el = $('#tip'); if (el && !el.contains(e.target)) closeTip(false);
 }, true);
 const TIPS = [
-  'انقر على الصفحة لتشغيل التمرير التلقائي، وانقر مرة أخرى لإيقافه. وزرّا + و − الأحمران لضبط سرعته.',
+  'انقر على الصفحة لتشغيل التمرير التلقائي، وانقر مرة أخرى لإيقافه. وزرّا + و − في لوحة السرعة يضبطانها.',
   'اضغط ضغطة مطوّلة على أي آية لتظهر قائمة فيها: التلاوة بأصوات عدد من القراء، وتفسير السعدي.',
   'زر «نص» أعلى الشاشة يعرض القرآن نصًّا بخط المصحف يلتف مع الشاشة، وتكبّره وتصغّره بإصبعين.',
   'انقر نقرتين على أي كلمة ليظهر معناها من كتاب «السراج في بيان غريب القرآن» للخضيري.',
   'اضغط ضغطة مطوّلة على رقم الآية لتضع علامة الوقوف، فتتلوّن الآية وتعرف أين انتهيت. والضغطة نفسها تزيلها.',
-  'انقر اسم السورة أعلى الشاشة لفهرس السور، وفيه الانتقال إلى علامة الوقوف وإعادة عرض التلميحات وملء الشاشة دون شريط العنوان، ورقم الصفحة للانتقال إلى صفحة، والجزء لقائمة الأجزاء.',
+  'انقر الخطوط الثلاثة ☰ أو اسم السورة أعلى الشاشة لفهرس السور، وفيه الانتقال إلى علامة الوقوف وإعادة عرض التلميحات وملء الشاشة دون شريط العنوان، ورقم الصفحة للانتقال إلى صفحة، والجزء لقائمة الأجزاء.',
   'الورد: اضغط ضغطة مطوّلة على أي آية واختر «الورد»، فتحدد مدة ختمتك، ويتابع التطبيق قراءتك ويعطيك تقارير يومية وكل ٣ أيام وأسبوعية.',
   'اضغط رمز العدسة أعلى الشاشة للبحث في القرآن بكلمة أو عبارة، أو برقم صفحة أو جزء مثل «صفحة ٢٥٥» أو «الجزء ١٠»، ثم اختر النتيجة لتنتقل إليها.',
   'اضغط ضغطة مطوّلة على أي آية واختر «نسخ» لتحدد ما تريد نسخه منها، أو انسخ الآية كاملة مع اسم السورة ورقم الآية.',
   'في التلاوة اختر «تكرار الآية» ليعيدها القارئ مرتين أو أكثر أو بلا حد. ومع «متابعة الآيات التالية» تتكرر كل آية ثم ينتقل إلى ما بعدها.',
   'عند كل فتح تظهر بطاقة علامة الوقوف، و«انتقل إليها» يأخذك إليها. وتحتها بطاقة الورد اليومي، اضغطها لتفتح متابعة الورد. والنقر خارج البطاقتين يخفيهما.',
-  'في رسم الورد: الأحمر دون ثلثي هدفك اليومي، والبرتقالي ثلثاه، والأخضر الهدف كاملًا. وإذا أتممت ورد اليوم ظهر لك تاج يومض.',
+  'في رسم الورد: الزيتي دون ثلثي هدفك اليومي، والذهبي ثلثاه، والأخضر الهدف كاملًا. وإذا أتممت ورد اليوم ظهر لك تاج يومض.',
   'في أسفل صفحة الورد عدّاد للأحرف التي قرأتها من بداية الورد، وكل عشرة آلاف حرف يظهر تاج الوقار ومعه «اللهم تقبّل».',
   'تبقى الشاشة مضاءة ما دمت تقرأ في المصحف.',
   'المطابقة: في التلاوة اختر القارئ والسرعة ثم اضغط «مطابقة»، فتُظلَّل كل كلمة وقت تلاوتها. وفي أسفل الصفحة أزرار: كلمة سابقة وآية سابقة وإيقاف وآية تالية وكلمة تالية، و✕ لإنهائها.',
@@ -1131,6 +1131,7 @@ const TIPS = [
   'في كل نافذة علامة ✕ في أعلاها تغلقها وتعيدك إلى المصحف.',
   'بعد وضع علامة الوقوف يظهر فوق الآية زر «خروج» صغير لبضع ثوانٍ، اضغطه لتغلق التطبيق (إذا كان مثبتًا على الشاشة الرئيسية).',
   'تدبرات: اسحب إصبعك على الصفحة أفقيًّا (يمينًا أو يسارًا) لتظهر تدبرات الصفحة التي تقرؤها، أو اختر «تدبرات» من الضغطة المطوّلة على الآية. وتظهر لك بطاقة تدبرات عند كل فتح.',
+  'المظهر: من فهرس السور اختر «🎨 المظهر» لتبدّل ألوان التطبيق بين أوف وايت وسيبيا وليلي، وكلها من ألوان هوية «روض».',
   'من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية» ليظهر المصحف بأيقونة مثل التطبيق، ويعمل بلا إنترنت فيما قرأته.',
 ];
 let tipIdx = store.get('tipIdx', 0) % TIPS.length;
@@ -1312,14 +1313,39 @@ function showVision() {
   hp.addEventListener('click', e => { if (fired) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);
 }
 
+// ---------- المظهر: سمات من هوية «روض» ----------
+// كل ألوان الواجهة رموز في app.css، والسمة تبدّلها دفعة واحدة. ورقة المصحف تبقى فاتحة
+// في كل السمات، لأن صور المصحف الملوّنة تُقلب ألوانها لو جُعلت الورقة داكنة.
+const THEMES = [['light', 'أوف وايت'], ['sepia', 'سيبيا'], ['dark', 'ليلي']];
+const THEME_BG = { light: '#F7F5F0', sepia: '#F3E8D6', dark: '#0E3D2E' };
+const themeLabel = t => (THEMES.find(x => x[0] === t) || THEMES[0])[1];
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.content = THEME_BG[t] || THEME_BG.light;
+}
+applyTheme(store.get('theme', 'light'));
+function showThemes() {
+  const now = store.get('theme', 'light');
+  sheet.style.height = '';
+  openSheet(`<div class="title">المظهر</div>
+    <div class="small">ألوان التطبيق من هوية «روض». اختر ما يريح عينك، وتبقى صفحة المصحف على ورقها الفاتح في كل السمات.</div>
+    <div class="vgrid" style="grid-template-columns:repeat(3,1fr)">${THEMES.map(([k, n]) => `<button class="tbtn ${k === now ? 'on' : ''}" data-t="${k}">${n}</button>`).join('')}</div>`);
+  sheet.querySelector('.vgrid').onclick = e => {
+    const b = e.target.closest('[data-t]'); if (!b) return;
+    const t = b.dataset.t; store.set('theme', t); applyTheme(t); closeAll(); toast('المظهر: ' + themeLabel(t));
+  };
+}
+
 // ---------- الفهارس ----------
 $('#hSurah').onclick = () => {
   sheet.style.height = '85vh';
   openSheet(`<div class="title">فهرس السور</div>
     ${bookmark ? `<button class="bmrow" id="goBm">◆ علامة الوقوف: ${ayahTitle(...bookmark)}</button>` : ''}
-    <button class="bmrow" id="showTipsBtn" style="background:#FBF6EC;color:#7A2430">💡 عرض التلميحات</button>
-    ${SCAN ? `<button class="bmrow" id="scanBtn" style="background:#F4EFE3;color:#6B4E16">🖼 صفحات المصحف: ${store.get('scan', true) ? 'صور المصحف الأصلية' : 'الخط'}</button>` : ''}
-    <button class="bmrow" id="visionBtn" style="background:#EEF2F8;color:#2F4F7A">👓 مقاس النظر: ${visionLabel(store.get('vision', 0))}</button>
+    <button class="bmrow" id="showTipsBtn" style="background:var(--card);color:var(--cardink)">💡 عرض التلميحات</button>
+    <button class="bmrow" id="themeBtn" style="background:rgba(166,179,136,.30);color:var(--ink)">🎨 المظهر: ${themeLabel(store.get('theme', 'light'))}</button>
+    ${SCAN ? `<button class="bmrow" id="scanBtn" style="background:rgba(221,165,82,.22);color:var(--ink)">🖼 صفحات المصحف: ${store.get('scan', true) ? 'صور المصحف الأصلية' : 'الخط'}</button>` : ''}
+    <button class="bmrow" id="visionBtn" style="background:rgba(132,205,243,.22);color:var(--ink)">👓 مقاس النظر: ${visionLabel(store.get('vision', 0))}</button>
     ${canFull() && !isStandalone() ? `<button class="bmrow" id="fullBtn" style="background:#EAF3EF;color:var(--accent)">⛶ ${inFull() ? 'الخروج من ملء الشاشة' : 'ملء الشاشة دون شريط العنوان'}</button>` : ''}
     <div class="list">${D.surahs.map((n, i) => `<button class="item" data-s="${i + 1}" data-p="${D.surahPage[i + 1]}"><span class="n">${AR(i + 1)}</span>سورة ${n}<span class="p">ص ${AR(D.surahPage[i + 1])}</span></button>`).join('')}</div>`);
   if ($('#fullBtn')) $('#fullBtn').onclick = () => {
@@ -1327,6 +1353,7 @@ $('#hSurah').onclick = () => {
   };
   $('#showTipsBtn').onclick = () => { store.set('hideTips', false); closeAll(); showTips(); };
   $('#visionBtn').onclick = showVision;
+  $('#themeBtn').onclick = showThemes;
   if ($('#scanBtn')) $('#scanBtn').onclick = () => {
     const on = !store.get('scan', true); store.set('scan', on); closeAll();
     const pos = currentPos(); layout(); goToPos(pos); onScroll();
