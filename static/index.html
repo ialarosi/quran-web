@@ -29,6 +29,10 @@
   <button id="hSearch" class="hsearch" aria-label="بحث"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg></button>
 </header>
 
+<!-- مرشّح يبيّض ورق صور المصحف: ضرب كل قناة حتى يبلغ الورق الأبيض -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="paperWhite" color-interpolation-filters="sRGB">
+  <feComponentTransfer><feFuncR type="linear" slope="1.149"/><feFuncG type="linear" slope="1.090"/><feFuncB type="linear" slope="1.032"/></feComponentTransfer>
+</filter></svg>
 <main id="scroller"><div id="pages"></div></main>
 <main id="tscroller" hidden><div id="tpages"></div></main>
 <div id="loading2" hidden>جارٍ تجهيز النص…</div>
@@ -319,6 +323,7 @@
 
 <!-- شريط التمرير التلقائي: بلا إطار، أيقونات شفافة -->
 <div id="auto" hidden>
+  <span id="speedFlash" hidden></span>
   <button data-act="faster" class="pm" aria-label="أسرع"><svg viewBox="0 0 24 24"><path d="M10.5 4h3v6.5H20v3h-6.5V20h-3v-6.5H4v-3h6.5z"/></svg></button>
   <button data-act="stop" aria-label="إيقاف"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg></button>
   <button data-act="toggle" class="big" aria-label="تشغيل"><svg viewBox="0 0 24 24"><path id="playIcon" d="M8 5l11 7-11 7z"/></svg></button>

@@ -68,16 +68,23 @@ async function boot() {
     lastHeader = ''; requestAnimationFrame(() => requestAnimationFrame(updateTextHeader));
     setTimeout(() => { lastHeader = ''; updateTextHeader(); }, 2200);
   }
-  showStartCards();
+  // أول تشغيل بعد توفّر طبعة ١٤٤١: نسأل القارئ أيّ الطبعتين يريد، مرة واحدة
+  if (HAS1441 && !store.get('edition', '')) showEditions(true); else showStartCards();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
 // ======================= المقاسات =======================
 // صور صفحات مصحف المدينة القديم (1405هـ) بلا إطار؛ الصفحتان 1 و2 تبقيان بالخط
-let SCAN = null;
+// طبعتا المصحف: لكل واحدة مجلد صورها واسمها. والاختيار محفوظ في المفتاح edition.
+const EDITIONS = { '1405': { dir: 'scan', name: 'مصحف المدينة ١٤٠٥هـ' }, '1441': { dir: 'scan1441', name: 'مصحف المدينة ١٤٤١هـ' } };
+let EDITION = EDITIONS[store.get('edition', '1405')] ? store.get('edition', '1405') : '1405';
+let SCAN = null, HAS1441 = false;
 const useScan = p => SCAN && store.get('scan', true) && SCAN.ratio[p];
+const fetchIndex = async ed => { try { return await (await fetch(`${EDITIONS[ed].dir}/index.json`)).json(); } catch { return null; } };
 async function loadScanIndex() {
-  try { SCAN = await (await fetch('scan/index.json')).json(); } catch { SCAN = null; }
+  SCAN = await fetchIndex(EDITION);
+  if (!SCAN && EDITION !== '1405') { EDITION = '1405'; SCAN = await fetchIndex('1405'); }
+  HAS1441 = EDITION === '1441' ? true : !!(await fetchIndex('1441'));
 }
 function layout() {
   const vw = Math.min(document.documentElement.clientWidth, 760);
@@ -178,7 +185,8 @@ function renderPage(p) {
     el.style.setProperty('--lh', (L.avail * r / 15) + 'px');
     const img = new Image(); img.className = 'scanimg'; img.decoding = 'async'; img.alt = '';
     img.style.cssText = `top:6px;left:${L.hpad}px;width:${L.avail}px;height:${L.avail * r}px`;
-    img.src = `scan/${pad3(p)}.webp`;
+    img.src = `${EDITIONS[EDITION].dir}/${pad3(p)}.webp`;
+    img.classList.toggle('ed1405', EDITION === '1405');   // مرشّح تبييض الورق لطبعة ١٤٠٥ وحدها
     el.prepend(img);
   }
   pagesEl.appendChild(el);
@@ -549,17 +557,33 @@ function wirdSetup(edit = false) {
 }
 
 // ======================= التمرير التلقائي =======================
-const auto = { shown: false, running: false, speed: store.get('speed', 4), acc: 0, last: 0 };
+// خمس سرعات بمدة الوجه بالثواني: أسرعها تُنهي الوجه في ٤٥ ثانية، والجزء عشرون وجهًا
+const SPEEDS = [45, 60, 90, 120, 180];
+const PAGES_PER_JUZ = 20;
+const mmss = s => `${AR(String(Math.floor(s / 60)).padStart(2, '0'))}:${AR(String(Math.round(s % 60)).padStart(2, '0'))}`;
+const auto = { shown: false, running: false, i: store.get('speedIdx', 2), acc: 0, last: 0 };
 const autoEl = $('#auto');
+// ارتفاع الوجه الواحد بالبكسل في الوضع الجاري، تُحسب منه سرعة التمرير
+const pageHeightPx = () => mode === 'text'
+  ? (tpagesEl.scrollHeight || tscroller.clientHeight * 3) / 604
+  : (L ? L.total / 604 : 1200);
+function flashSpeed() {
+  const el = $('#speedFlash'); if (!el) return;
+  const s = SPEEDS[auto.i];
+  el.textContent = `الوجه ${mmss(s)} · الجزء ${mmss(s * PAGES_PER_JUZ)}`;
+  el.hidden = false;
+  clearTimeout(flashSpeed.t);
+  flashSpeed.t = setTimeout(() => { el.hidden = true; }, 2000);
+}
 function paintAuto() {
   autoEl.hidden = !auto.shown;
-  $('#speed').textContent = AR(auto.speed);
+  $('#speed').textContent = AR(SPEEDS.length - auto.i);   // ٥ أسرعها
   $('#playIcon').setAttribute('d', auto.running ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M8 5l11 7-11 7z');
 }
 function tick(t) {
   if (!auto.running) return;
   if (auto.last) {
-    auto.acc += auto.speed * 6 * (t - auto.last) / 1000;
+    auto.acc += (pageHeightPx() / SPEEDS[auto.i]) * (t - auto.last) / 1000;
     const step = Math.floor(auto.acc);
     const sc = cur();
     if (step >= 1) { sc.scrollTop += step; auto.acc -= step; }
@@ -574,11 +598,11 @@ autoEl.addEventListener('click', e => {
   const act = b.dataset.act;
   clearTimeout(hideTimer);
   if (!auto.running) hideTimer = setTimeout(() => { if (!auto.running) { auto.shown = false; paintAuto(); } }, 4000);
-  if (act === 'faster') auto.speed = Math.min(20, auto.speed + 1);
-  if (act === 'slower') auto.speed = Math.max(1, auto.speed - 1);
+  if (act === 'faster') auto.i = Math.max(0, auto.i - 1);
+  if (act === 'slower') auto.i = Math.min(SPEEDS.length - 1, auto.i + 1);
   if (act === 'toggle') return setRunning(!auto.running);
   if (act === 'stop') { clearTimeout(hideTimer); auto.shown = false; return setRunning(false); }
-  store.set('speed', auto.speed); paintAuto();
+  store.set('speedIdx', auto.i); paintAuto(); flashSpeed();
 });
 paintAuto();
 
@@ -1110,7 +1134,7 @@ document.addEventListener('pointerdown', e => {
   const el = $('#tip'); if (el && !el.contains(e.target)) closeTip(false);
 }, true);
 const TIPS = [
-  'انقر على الصفحة لتشغيل التمرير التلقائي، وانقر مرة أخرى لإيقافه. وزرّا + و − في لوحة السرعة يضبطانها.',
+  'انقر على الصفحة لتشغيل التمرير التلقائي، وانقر مرة أخرى لإيقافه. وزرّا + و − في لوحة السرعة يضبطانها: خمس سرعات، أسرعها تُنهي الوجه في ٤٥ ثانية. وعند كل تغيير تومض لك مدة الوجه ومدة الجزء.',
   'اضغط ضغطة مطوّلة على أي آية لتظهر قائمة فيها: التلاوة بأصوات عدد من القراء، وتفسير السعدي.',
   'زر «نص» أعلى الشاشة يعرض القرآن نصًّا بخط المصحف يلتف مع الشاشة، وتكبّره وتصغّره بإصبعين.',
   'انقر نقرتين على أي كلمة ليظهر معناها من كتاب «السراج في بيان غريب القرآن» للخضيري.',
@@ -1313,6 +1337,26 @@ function showVision() {
   hp.addEventListener('click', e => { if (fired) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);
 }
 
+// ---------- طبعة المصحف ----------
+async function setEdition(ed) {
+  if (!EDITIONS[ed] || ed === EDITION) return;
+  const idx = await fetchIndex(ed);
+  if (!idx) return toast('صور هذه الطبعة غير متوفرة بعد');
+  EDITION = ed; SCAN = idx; store.set('edition', ed);
+  const pos = currentPos(); layout(); goToPos(pos); onScroll();
+  toast(EDITIONS[ed].name);
+}
+function showEditions(first) {
+  sheet.style.height = '';
+  openSheet(`<div class="title">طبعة المصحف</div>
+    <div class="small">${first ? 'اختر الطبعة التي تريد قراءتها، ويمكنك تغييرها متى شئت من فهرس السور.' : 'تُحفظ الطبعة المختارة، وصفحاتها تُنزَّل أول مرة تُعرض فيها.'}</div>
+    <div class="vgrid" style="grid-template-columns:repeat(2,1fr)">${Object.entries(EDITIONS).map(([k, v]) => `<button class="tbtn ${k === EDITION ? 'on' : ''}" data-e="${k}">${v.name}</button>`).join('')}</div>`);
+  sheet.querySelector('.vgrid').onclick = async e => {
+    const b = e.target.closest('[data-e]'); if (!b) return;
+    closeAll(); if (first) store.set('edition', b.dataset.e); await setEdition(b.dataset.e);
+  };
+}
+
 // ---------- المظهر: سمات من هوية «روض» ----------
 // كل ألوان الواجهة رموز في app.css، والسمة تبدّلها دفعة واحدة. ورقة المصحف تبقى فاتحة
 // في كل السمات، لأن صور المصحف الملوّنة تُقلب ألوانها لو جُعلت الورقة داكنة.
@@ -1345,6 +1389,7 @@ $('#hSurah').onclick = () => {
     <button class="bmrow" id="showTipsBtn" style="background:var(--card);color:var(--cardink)">💡 عرض التلميحات</button>
     <button class="bmrow" id="themeBtn" style="background:rgba(166,179,136,.30);color:var(--ink)">🎨 المظهر: ${themeLabel(store.get('theme', 'light'))}</button>
     ${SCAN ? `<button class="bmrow" id="scanBtn" style="background:rgba(221,165,82,.22);color:var(--ink)">🖼 صفحات المصحف: ${store.get('scan', true) ? 'صور المصحف الأصلية' : 'الخط'}</button>` : ''}
+    ${HAS1441 ? `<button class="bmrow" id="edBtn" style="background:rgba(14,61,46,.10);color:var(--ink)">📖 طبعة المصحف: ${EDITIONS[EDITION].name}</button>` : ''}
     <button class="bmrow" id="visionBtn" style="background:rgba(132,205,243,.22);color:var(--ink)">👓 مقاس النظر: ${visionLabel(store.get('vision', 0))}</button>
     ${canFull() && !isStandalone() ? `<button class="bmrow" id="fullBtn" style="background:#EAF3EF;color:var(--accent)">⛶ ${inFull() ? 'الخروج من ملء الشاشة' : 'ملء الشاشة دون شريط العنوان'}</button>` : ''}
     <div class="list">${D.surahs.map((n, i) => `<button class="item" data-s="${i + 1}" data-p="${D.surahPage[i + 1]}"><span class="n">${AR(i + 1)}</span>سورة ${n}<span class="p">ص ${AR(D.surahPage[i + 1])}</span></button>`).join('')}</div>`);
@@ -1354,6 +1399,7 @@ $('#hSurah').onclick = () => {
   $('#showTipsBtn').onclick = () => { store.set('hideTips', false); closeAll(); showTips(); };
   $('#visionBtn').onclick = showVision;
   $('#themeBtn').onclick = showThemes;
+  if ($('#edBtn')) $('#edBtn').onclick = () => showEditions(false);
   if ($('#scanBtn')) $('#scanBtn').onclick = () => {
     const on = !store.get('scan', true); store.set('scan', on); closeAll();
     const pos = currentPos(); layout(); goToPos(pos); onScroll();

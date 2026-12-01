@@ -1,10 +1,8 @@
 /* خط الواجهة: Mada من هوية «روض» (نص المصحف يبقى بخطوط مجمع الملك فهد) */
-@font-face { font-family: Mada; src: url(fonts/mada-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: Mada; src: url(fonts/mada-600.woff2) format("woff2"); font-weight: 600; font-display: swap; }
-@font-face { font-family: Mada; src: url(fonts/mada-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: Mada; src: url(fonts/mada-lat-400.woff2) format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
-@font-face { font-family: Mada; src: url(fonts/mada-lat-600.woff2) format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
-@font-face { font-family: Mada; src: url(fonts/mada-lat-700.woff2) format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: Thmanyah; src: url(fonts/thmanyah-serif-bold.woff2) format("woff2"); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: ThmanyahSans; src: url(fonts/thmanyah-sans-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: ThmanyahSans; src: url(fonts/thmanyah-sans-500.woff2) format("woff2"); font-weight: 500 600; font-display: swap; }
+@font-face { font-family: ThmanyahSans; src: url(fonts/thmanyah-sans-700.woff2) format("woff2"); font-weight: 700 900; font-display: swap; }
 @font-face { font-family: bsml; src: url(fonts/bsml.ttf) format("truetype"); font-display: block; }
 
 /* ===================== هوية «روض» =====================
@@ -27,7 +25,8 @@
   --cardink: #0E3D2E;
   --line: rgba(14,61,46,.16);
   --warn: #B5822F;              /* دون الهدف في الورد (كان أحمر) */
-  --ui: Mada, system-ui, serif;
+  --ui: ThmanyahSans, system-ui, sans-serif;
+  --head: Thmanyah, ThmanyahSans, serif;   /* خط العناوين من الهوية */
 }
 :root[data-theme="sepia"] { --bg: #F3E8D6; --paper: #F6EEDF; --sheet: #FBF3E4; --card: #FBF3E4; --muted: #7A6C55; --line: rgba(14,61,46,.20); }
 :root[data-theme="dark"]  { --bg: #0E3D2E; --paper: #EDE7DA; --sheet: #14503C; --card: #14503C; --cardink: #F2EFE7;
@@ -85,6 +84,12 @@ button { font-family: inherit; color: inherit; background: none; border: 0; padd
 #auto .big svg { width: 32px; height: 32px; }
 #auto .pm svg { width: 28px; height: 28px; fill: var(--goldd); }
 #speed { min-width: 22px; text-align: center; font-size: 21px; font-weight: 700; color: var(--accent); }
+/* ومضة المدة عند تغيير السرعة: مدة الوجه ومدة الجزء */
+#speedFlash { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); white-space: nowrap;
+  background: var(--deep); color: #FFFDF8; font-size: 19px; font-weight: 600; padding: 4px 14px; border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(14,61,46,.3); animation: flashIn .18s ease-out; }
+#speedFlash[hidden] { display: none; }
+@keyframes flashIn { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translateX(-50%); } }
 
 /* القوائم والنوافذ */
 .pop { position: fixed; z-index: 12; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 230px;
@@ -102,7 +107,7 @@ button { font-family: inherit; color: inherit; background: none; border: 0; padd
 #sheet.center { top: 50%; bottom: auto; transform: translateY(-50%); border-radius: 18px; left: 16px; right: 16px; max-height: 80vh; }
 .grip { width: 40px; height: 4px; border-radius: 2px; background: var(--olive); margin: 0 auto 8px; }
 .small { font-size: 18px; color: var(--muted); }
-.title { font-size: 26px; color: var(--accent); font-weight: 600; }
+.title { font-size: 26px; color: var(--accent); font-weight: 600; font-family: var(--head); }
 .note { font-size: 17px; color: var(--goldd); }
 .hr { height: 1px; background: rgba(221,165,82,.45); margin: 8px 0; }
 .body { overflow-y: auto; flex: 1; font-size: 23px; line-height: 1.65; text-align: justify; }
@@ -128,7 +133,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .chk { display: flex; align-items: center; gap: 10px; font-size: 21px; margin-top: 6px; }
 .chk input { width: 22px; height: 22px; accent-color: var(--accent); }
 .err { color: var(--warn); font-size: 19px; text-align: center; }
-.word { font-size: 30px; color: var(--accent); text-align: center; }
+.word { font-size: 30px; color: var(--accent); text-align: center; font-family: var(--head); }
 .inp { font-family: inherit; font-size: 24px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; width: 100%; text-align: center; background: var(--sheet); color: var(--ink); }
 #toast { position: fixed; z-index: 30; left: 50%; bottom: 80px; transform: translateX(-50%); background: rgba(14,61,46,.92); color: #FFFDF8;
   font-size: 19px; padding: 8px 16px; border-radius: 20px; white-space: nowrap; }
@@ -138,8 +143,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
   display: flex; flex-direction: column; gap: 12px; }
 .scard { display: block; width: 100%; background: var(--card); border: 2px solid var(--cardln); border-radius: 24px; padding: 14px 18px 16px;
   box-shadow: 0 8px 28px rgba(14,61,46,.25); color: var(--cardink); text-align: center; font: inherit; }
-.bm-head { font-size: 24px; color: var(--goldd); font-weight: 600; }
-.bm-line { font-size: 32px; color: var(--ink); font-weight: 700; margin: 4px 0; }
+.bm-head { font-size: 24px; color: var(--goldd); font-weight: 600; font-family: var(--head); }
+.bm-line { font-size: 32px; color: var(--ink); font-weight: 700; margin: 4px 0; font-family: var(--head); }
 .bm-info { display: flex; justify-content: center; gap: 22px; font-size: 23px; margin-bottom: 10px; }
 #bmCard .tb { width: 100%; }
 .td-feat { font-size: 22px; line-height: 1.5; color: var(--cardink); margin: 4px 0 6px; }
@@ -158,7 +163,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
   background: var(--card); border: 2px solid var(--cardln); border-radius: 24px; padding: 14px 18px 16px; box-shadow: 0 8px 28px rgba(14,61,46,.25); color: var(--cardink); }
 .tip-head { display: flex; align-items: center; gap: 8px; }
 .tip-head .bulb { width: 22px; height: 22px; fill: var(--gold); }
-.tip-head b { font-size: 27px; color: var(--ink); }
+.tip-head b { font-size: 27px; color: var(--ink); font-family: var(--head); }
 .badge { background: var(--green); color: #FFFDF8; font-size: 19px; font-weight: 600; padding: 2px 12px; border-radius: 9px; }
 .count { margin-inline-start: auto; font-size: 20px; color: var(--muted); }
 .tip-text { font-size: 24px; line-height: 1.75; margin: 10px 0 14px; }
@@ -198,7 +203,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .tsh { height: calc(var(--tsize) * 2.2); display: flex; align-items: center; margin: 10px 0 4px; }
 .tsh .sh { height: 100%; font-size: calc(var(--tsize) * 0.95); }
 .tbs { font-family: hafs, serif; font-size: var(--tsize); text-align: center; line-height: 2.2; color: var(--qink); -webkit-text-stroke: .012em var(--qink); }
-.pmark { display: flex; align-items: center; gap: 12px; margin: 8px 0; color: var(--accent); font-size: 24px; font-weight: 700; }
+.pmark { display: flex; align-items: center; gap: 12px; margin: 8px 0; color: var(--accent); font-size: 24px; font-weight: 700; font-family: var(--head); }
 .pmark::before, .pmark::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .hmode { font-size: 19px; font-weight: 700; color: var(--accent); border: 1.5px solid var(--accent); border-radius: 9px; padding: 0 7px; height: 28px; }
 .hmode.on { background: var(--accent); color: var(--sheet); }
@@ -249,7 +254,12 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 #hPage { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 
 /* صور صفحات المصحف: الصورة تحت طبقة كلمات شفافة تبقي النقر والتحديد وعلامة الوقوف */
+/* ورق صور المصحف مائل إلى الزرقة (٢٢٢،٢٣٤،٢٤٧) لأنه بُني على الخلفية الزرقاء القديمة.
+   المرشّح يرفع كل قناة حتى يصير الورق أبيض، فيأخذ لون الصفحة من السمة كبقية الصفحات. */
 .scanimg { position: absolute; z-index: 0; mix-blend-mode: multiply; pointer-events: none; -webkit-user-drag: none; }
+/* طبعة ١٤٠٥ وحدها ورقها مائل إلى الزرقة (٢٢٢،٢٣٤،٢٤٧) لأنه بُني على الخلفية الزرقاء القديمة،
+   فيُبيَّض وقت العرض. وصور طبعة ١٤٤١ ورقها أبيض من أصله. */
+.scanimg.ed1405 { filter: url(#paperWhite); }
 .page.scan .ln { position: relative; z-index: 1; }
 .page.scan .w, .page.scan .m { color: transparent; -webkit-text-stroke: 0; }
 .page.scan .sh, .page.scan .bsml { visibility: hidden; }
