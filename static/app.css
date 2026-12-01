@@ -120,6 +120,8 @@ button { font-family: inherit; color: inherit; background: none; border: 0; padd
 .item .n { width: 34px; color: var(--goldd); font-size: 19px; }
 .item .p { margin-inline-start: auto; color: var(--muted); font-size: 18px; }
 .bmrow { background: rgba(221,165,82,.28); color: var(--ink); border-radius: 10px; padding: 10px 12px; font-size: 21px; text-align: right; width: 100%; margin-bottom: 6px; }
+/* في السمة الليلية تُقلب خلفيات الصفوف الفاتحة إلى شفافية على الداكن حتى تُقرأ */
+:root[data-theme="dark"] .bmrow { background: rgba(242,239,231,.12); }
 .reciters { flex-shrink: 0; max-height: 28vh; max-height: 28dvh; overflow-y: auto; background: var(--card); border-radius: 12px; margin: 6px 0 12px; }
 .rec { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 12px; font-size: 21px; text-align: right; }
 .rec .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--accent); flex: none; }
